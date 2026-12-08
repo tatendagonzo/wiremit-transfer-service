@@ -272,3 +272,47 @@ Python virtual environment, execute:
 Integration tests require PostgreSQL and a dedicated
 wiremit_test database initialised using the schema
 and sample data scripts.
+
+## Running with Docker Compose
+
+Docker and Docker Compose are required.
+
+Copy .env.example to .env and configure a disposable
+local database password.
+
+From the project root, start the application:
+
+    docker compose up --build -d
+
+### Application Addresses
+
+- API: http://127.0.0.1:18000
+- Swagger: http://127.0.0.1:18000/docs
+- Health: http://127.0.0.1:18000/health
+
+PostgreSQL automatically creates the database schema,
+loads synthetic sample records and initialises a
+separate integration testing database.
+
+The API uses internal container port 8000, mapped
+to host port 18000 to avoid local port conflicts.
+
+### Running Automated Tests
+
+    docker compose exec -T api python -m pytest -v -o cache_dir=/tmp/pytest_cache
+
+### Viewing Logs
+
+    docker compose logs api
+    docker compose logs db
+
+### Stopping the Application
+
+    docker compose down
+
+Database records persist in a named Docker volume.
+
+The database is accessible through the internal Docker
+network and is not directly exposed to the host.
+
+The API container runs as a non-root user.
