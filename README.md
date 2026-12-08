@@ -316,3 +316,24 @@ The database is accessible through the internal Docker
 network and is not directly exposed to the host.
 
 The API container runs as a non-root user.
+
+## Continuous Integration
+
+GitHub Actions automatically runs the backend
+validation workflow on every push and pull request.
+
+The pipeline:
+
+1. Checks out the repository.
+2. Validates Docker Compose configuration.
+3. Builds and starts the API and PostgreSQL.
+4. Verifies API health.
+5. Executes all 33 automated tests.
+6. Displays service logs if a failure occurs.
+7. Removes the temporary testing environment.
+
+The pipeline uses disposable database credentials
+and does not require production secrets.
+
+Using Docker Compose in both development and CI
+reduces environment inconsistencies.
