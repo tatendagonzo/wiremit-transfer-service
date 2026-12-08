@@ -1,137 +1,202 @@
-
 # Wiremit Transfer Service
 
 [![CI](https://github.com/tatendagonzo/wiremit-transfer-service/actions/workflows/ci.yml/badge.svg)](https://github.com/tatendagonzo/wiremit-transfer-service/actions/workflows/ci.yml)
 
-A full-stack demonstration application for creating,
-viewing and managing USD money transfers.
-Overview
-This project explores the implementation of a simple
-money transfer service, with an emphasis on accurate
-financial calculations, data integrity, API validation,
-automated testing and reproducible deployment.
+A full-stack USD money transfer management application developed for the Wiremit Graduate Trainee Engineering Practical Assessment.
 
-The application will include a REST API, a PostgreSQL
-database and a responsive web interface.
-Technology Stack
-Layer	Technology
-Frontend	React, TypeScript and Vite
-Backend	Python and FastAPI
-Database	PostgreSQL
-ORM	SQLAlchemy
-Testing	Pytest
-Containerisation	Docker and Docker Compose
-Continuous Integration	GitHub Actions
-Version Control	Git and GitHub
+**Author:** Tatenda Alistair Gonzo
 
-Project Structure
-- backend/ - REST API and business logic.
-- frontend/ - Web application.
-- database/ - Database schema, sample data and SQL queries.
-- .github/workflows/ - Automated CI workflows.
-Development Status
-The project is currently under development.
-Security and Scope
-This application is a demonstration service using
-synthetic customer and transfer data. It does not
-process real payments or move real money.
+## Overview
 
-Sensitive configuration must be supplied through
-environment variables and must not be committed
-to version control.
+The application allows demonstration customers to create transfers to saved recipients, calculate transfer fees, retrieve transfer histories, filter transactions by status and cancel pending transfers.
 
+The project implements the required database schema, financial calculation, REST API, automated testing, Docker deployment and continuous integration. A responsive web dashboard is included as an additional demonstration of the backend functionality.
 
-## Database Design
+All customer information and transactions are synthetic. No real money is transferred.
 
-The service uses PostgreSQL with three related tables:
+## Quick Start
 
-- `customers`: stores synthetic customer information.
-- `recipients`: stores saved recipients belonging to
-  individual customers.
-- `transfers`: stores transfer amounts, fees, totals,
-  statuses and creation timestamps.
+### Prerequisites
 
-### Data Integrity
+- Git
+- Docker
+- Docker Compose
+- An available internet connection for the initial build
 
-Primary keys uniquely identify records, while foreign
-keys enforce relationships between tables.
+Python, Node.js and PostgreSQL do not need to be installed separately when using Docker Compose.
 
-A composite foreign key ensures that a transfer's
-recipient belongs to the customer making the transfer.
+### 1. Clone the repository
 
-Database constraints enforce:
+```bash
+git clone https://github.com/tatendagonzo/wiremit-transfer-service.git
+cd wiremit-transfer-service
+```
 
-- Transfer amounts between USD 10 and USD 1,000.
-- A 3% transfer fee with a minimum of USD 2.
-- A total equal to the amount plus the fee.
-- Valid transfer statuses.
+### 2. Configure the environment
 
-Monetary values use PostgreSQL NUMERIC rather than
-floating-point data types.
+Windows PowerShell:
 
-### Database Scripts
+```powershell
+Copy-Item .env.example .env
+```
 
-- `database/schema.sql`: creates tables, constraints
-  and indexes.
-- `database/sample_data.sql`: inserts three fictional
-  customers, four recipients and ten transfers.
-- `database/queries.sql`: contains the three reporting
-  queries required by the practical.
+Linux or macOS:
 
-### Database Assumptions
+```bash
+cp .env.example .env
+```
 
-- All transfers are denominated in USD.
-- Sample data is fictional and intended for a fresh
-  database.
-- The monthly report includes all transfer statuses,
-  including failed and cancelled transfers.
-- Monthly totals represent recorded transfer values
-  and calculated fees, not realised revenue.
-- Customers without transfers are included with zero
-  monthly totals.
-- Monetary amounts are stored to two decimal places.
-- Calendar-month reporting uses the Africa/Harare
-  timezone.
+Edit `.env` and replace the example password with a disposable local database password.
 
+The `.env` file is excluded from version control. Do not use production credentials.
 
-## Transfer Fee Calculation
+### 3. Start the application
 
-Wiremit charges a fee of 3% of the transfer amount,
-subject to a minimum fee of USD 2.00.
+```bash
+docker compose up --build -d --wait
+```
 
-The total payable is the transfer amount plus the fee.
+Docker Compose builds and starts the frontend, backend and PostgreSQL database. The database schema, synthetic sample data and dedicated testing database are automatically initialised on the first startup.
 
-### Formula
+### 4. Access the application
 
-Fee = max(amount * 0.03, 2.00)
+| Service | URL |
+| --- | --- |
+| Web dashboard | http://127.0.0.1:18080 |
+| REST API | http://127.0.0.1:18000 |
+| Swagger documentation | http://127.0.0.1:18000/docs |
+| API health check | http://127.0.0.1:18000/health |
 
-Total = amount + fee
+Check service availability:
 
-### Implementation
+```bash
+docker compose ps
+```
 
-The fee calculation is implemented as a reusable
-function in `backend/app/fee.py`.
+## Technology Stack
 
-The original implementation contained three direct
-logic errors:
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Tailwind CSS |
+| Frontend tooling | Vite, ESLint, Lucide React |
+| Web server | Nginx |
+| Backend | Python 3.14, FastAPI |
+| Validation | Pydantic |
+| Database access | SQLAlchemy, Psycopg |
+| Database | PostgreSQL 16 |
+| Testing | Pytest, FastAPI TestClient |
+| Deployment | Docker, Docker Compose |
+| Continuous integration | GitHub Actions |
 
-1. It calculated 30% instead of 3%.
-2. It used a comparison operator instead of assignment.
-3. It rounded the fee to a whole number.
+## System Architecture
 
-The corrected implementation also addresses monetary
-precision by using Python's Decimal class rather than
-floating-point arithmetic.
+```mermaid
+flowchart TD
+    Browser[Browser] -->|HTTP 18080| Frontend[React and Nginx]
+    Frontend -->|API reverse proxy| API[FastAPI]
+    Browser -->|HTTP 18000| API
+    API -->|SQLAlchemy and Psycopg| DB[(PostgreSQL)]
+    DB --> Volume[Persistent Docker Volume]
+```
 
-### Rounding Assumption
+The React application communicates with FastAPI through Nginx using relative API paths. PostgreSQL is accessible through the internal Docker network and is not directly exposed to the host.
 
-Fees are rounded to two decimal places using the
-ROUND_HALF_UP rounding convention.
+## Project Structure
 
-This is consistent with the PostgreSQL fee constraint
-for positive transfer amounts.
+```text
+wiremit-transfer-service/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── backend/
+│   ├── app/
+│   │   ├── database.py
+│   │   ├── fee.py
+│   │   ├── main.py
+│   │   └── schemas.py
+│   ├── tests/
+│   │   ├── conftest.py
+│   │   ├── test_api.py
+│   │   └── test_fee.py
+│   ├── Dockerfile
+│   └── requirements.txt
+├── database/
+│   ├── schema.sql
+│   ├── sample_data.sql
+│   ├── queries.sql
+│   └── init_test.sql
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── api.ts
+│   │   ├── types.ts
+│   │   └── index.css
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── package.json
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+└── README.md
+```
 
-### Fee Examples
+## Task 1: Database
+
+The relational database contains three main entities:
+
+- Customers
+- Recipients
+- Transfers
+
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ RECIPIENTS : owns
+    CUSTOMERS ||--o{ TRANSFERS : creates
+    RECIPIENTS ||--o{ TRANSFERS : receives
+```
+
+The database includes primary keys, foreign keys, ownership constraints, monetary constraints and indexes supporting transfer retrieval and reporting.
+
+The sample dataset contains three customers, four recipients and ten transfers with different statuses and creation dates.
+
+### Reporting Queries
+
+The SQL reporting file implements:
+
+1. Pending transfers older than one hour, including customer and recipient names.
+2. Current-month transfer amounts and fees per customer, ordered by total transfer amount.
+3. Customers who have never created a transfer.
+
+Run the reporting queries from the project root using Windows PowerShell:
+
+```powershell
+Get-Content -Raw database/queries.sql | docker compose exec -T db psql -U wiremit -d wiremit -v ON_ERROR_STOP=1
+```
+
+Linux or macOS:
+
+```bash
+docker compose exec -T db psql -U wiremit -d wiremit -v ON_ERROR_STOP=1 < database/queries.sql
+```
+
+These commands assume the default demonstration database name and username.
+
+## Task 2: Fee Calculation
+
+The transfer fee is 3% of the amount, subject to a minimum fee of USD 2.00.
+
+```text
+fee = max(amount × 0.03, 2.00)
+total = amount + fee
+```
+
+The original implementation contained the following issues:
+
+- It used 30% instead of 3%.
+- It used comparison instead of assignment when applying the minimum fee.
+- It rounded the result to a whole number instead of two decimal places.
+
+The corrected implementation uses Python's `Decimal` type and `ROUND_HALF_UP` to preserve monetary precision.
 
 | Amount (USD) | Fee (USD) | Total (USD) |
 | ---: | ---: | ---: |
@@ -139,258 +204,225 @@ for positive transfer amounts.
 | 50.00 | 2.00 | 52.00 |
 | 66.67 | 2.00 | 68.67 |
 | 100.00 | 3.00 | 103.00 |
-| 1000.00 | 30.00 | 1030.00 |
+| 1,000.00 | 30.00 | 1,030.00 |
 
-### Unit Tests
+The same fee calculation function is reused by the transfer creation endpoint.
 
-The fee tests cover all five examples specified in
-the assessment, as well as rounding behaviour,
-the minimum fee threshold and return precision.
+## Task 3: REST API
 
-To run the fee tests from the backend directory,
-using an active Python virtual environment:
-`````````````````
-    python -m pip install -r requirements.txt
-    python -m pytest tests/test_fee.py -v
-
-````````
-TASK 3 
-## Backend Architecture
-
-The backend uses FastAPI to expose a REST API and
-SQLAlchemy to execute parameterised PostgreSQL queries.
-
-Database configuration is supplied through environment
-variables. The private .env file is excluded from Git.
-
-Database sessions are managed through FastAPI dependency
-injection and closed after each request.
-
-### Health Check
-
-GET /health executes a lightweight SQL query to verify
-database connectivity.
-
-- HTTP 200: API and database are available.
-- HTTP 503: Database is unavailable.
-
-Interactive API documentation is available at /docs.
-
-The local API runs on port 8000. PostgreSQL is accessible
-through local port 15432, mapped to container port 5432.
-## API Endpoints
+Interactive documentation is available at `/docs`.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | /health | Check database availability |
-| POST | /transfers | Create a pending transfer |
-| GET | /transfers/{id} | Retrieve a transfer |
-| PATCH | /transfers/{id}/cancel | Cancel a pending transfer |
-| GET | /customers/{id}/transfers | List and filter transfers |
-| GET | /customers | List demonstration customers |
-| GET | /customers/{id}/recipients | List saved recipients |
+| GET | `/health` | Check database connectivity |
+| POST | `/transfers` | Create a pending transfer |
+| GET | `/transfers/{id}` | Retrieve a transfer |
+| PATCH | `/transfers/{id}/cancel` | Cancel a pending transfer |
+| GET | `/customers/{id}/transfers` | Retrieve customer transfer history |
+| GET | `/customers` | List demonstration customers |
+| GET | `/customers/{id}/recipients` | List saved recipients |
 
-### Validation and Error Handling
+The last two endpoints support the additional web interface.
 
-The API validates transfer amounts, required fields,
-customer existence and recipient ownership.
+### Example Transfer Request
 
-Pydantic validation errors are converted to HTTP 400
-to comply with the practical requirements.
+`POST /transfers`
 
-Fees and totals are calculated on the server using
-the existing Decimal-based fee function.
+```json
+{
+  "customerId": 1,
+  "recipientId": 1,
+  "amount": "100.00"
+}
+```
 
-New transfers are saved with PENDING status.
+Expected HTTP status: `201 Created`.
 
-### Transfer Cancellation
+Example response:
 
-Cancellation uses an atomic conditional SQL update.
-Only transfers with PENDING status can be cancelled.
-Repeated cancellation attempts return HTTP 409.
+```json
+{
+  "id": 11,
+  "customer_id": 1,
+  "recipient_id": 1,
+  "amount": "100.00",
+  "fee": "3.00",
+  "total": "103.00",
+  "status": "PENDING",
+  "created_at": "2026-12-08T12:00:00+02:00"
+}
+```
 
-### API Assumptions
+The actual transfer ID and timestamp are generated by PostgreSQL.
 
-- Transfer amounts support a maximum of two decimal places.
-- Monetary response values are represented as decimal strings.
+### Business Rules
+
+- Transfer amounts must be between USD 10.00 and USD 1,000.00.
+- The customer must exist.
+- The recipient must belong to the selected customer.
+- Fees and totals are calculated on the server.
+- New transfers have PENDING status.
+- Only pending transfers may be cancelled.
+- Transfer history is ordered newest first.
+- History supports an optional status filter, for example `/customers/1/transfers?status=PENDING`.
+
+### HTTP Status Codes
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Successful retrieval or cancellation |
+| 201 | Transfer created |
+| 400 | Invalid request |
+| 404 | Record not found |
+| 409 | Transfer cancellation conflict |
+| 500 | Unexpected database operation failure |
+| 503 | Database unavailable during health check |
+
+## Automated Testing
+
+The backend includes 33 automated tests:
+
+- 8 fee calculation unit tests.
+- 25 API integration test cases.
+
+Run all tests:
+
+```bash
+docker compose exec -T api python -m pytest -v -o cache_dir=/tmp/pytest_cache
+```
+
+Integration tests use a dedicated PostgreSQL database named `wiremit_test`.
+
+FastAPI dependency overrides and database savepoints allow tests to exercise real database operations without permanently modifying the sample records.
+
+The suite covers valid and invalid requests, monetary calculations, ownership checks, retrieval, cancellation, status filtering and database health.
+
+## Task 4: Docker and Continuous Integration
+
+Docker Compose manages three services:
+
+- PostgreSQL database with persistent storage.
+- FastAPI backend running as a non-root user.
+- React production build served through Nginx.
+
+The frontend uses a multi-stage Docker build to separate application compilation from runtime serving.
+
+GitHub Actions automatically validates the application on every push and pull request.
+
+The pipeline performs Docker builds, frontend linting, TypeScript compilation, service health checks, reverse proxy smoke tests and automated backend testing.
+
+## Web Dashboard
+
+The optional web application provides:
+
+- Customer and recipient selection.
+- Transfer creation.
+- Estimated fee and total calculation.
+- Customer transfer statistics.
+- Transfer history and status filtering.
+- Pending transfer cancellation.
+- Validation, loading and error messages.
+- Responsive layout.
+
+Frontend fee calculations are estimates. The backend remains the authoritative source for financial calculations and transfer validation.
+
+### Frontend Development
+
+With the Docker backend running:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Development URL: http://127.0.0.1:5173
+
+Validate the frontend:
+
+```bash
+npm run lint
+npm run build
+```
+
+## Engineering Decisions
+
+### Financial Precision
+
+Decimal arithmetic is used on the backend rather than binary floating-point arithmetic. PostgreSQL monetary constraints provide an additional layer of data integrity.
+
+### Recipient Ownership
+
+A composite foreign key ensures that a transfer cannot reference a recipient belonging to another customer, even if application-level validation is bypassed.
+
+### Atomic Cancellation
+
+Transfer cancellation uses a conditional SQL update that changes the status only when the existing status is PENDING. This prevents competing cancellation requests from both succeeding.
+
+### Parameterised SQL
+
+User input is supplied through bound SQL parameters rather than directly interpolated into SQL statements.
+
+### Reproducibility
+
+Docker Compose is shared between local deployment and CI to reduce differences between development and testing environments.
+
+## Assumptions and Limitations
+
+- All transfers are denominated in USD.
+- Fees use half-up rounding to two decimal places.
+- Transfer amounts support up to two decimal places.
+- Monthly reporting uses the Africa/Harare timezone.
+- Monthly reporting includes all transfer statuses and customers with zero monthly transfers.
+- Monetary API response values are represented as decimal strings.
+- Request validation errors return HTTP 400.
 - Cancelling a nonexistent transfer returns HTTP 404.
-- Request validation failures return HTTP 400.
-- Customer and recipient listing endpoints support the web UI.
-- Authentication and actual payment processing are outside
-  the scope of this demonstration.
+- Sample records are generated relative to database initialisation time.
+- Customer selection is for demonstration purposes and is not an authentication mechanism.
+- Authentication, real payment processing, exchange rates and external financial integrations are outside the current scope.
+- Automated frontend browser interaction tests have not been implemented.
+- The backend test suite currently reports a non-blocking HTTPX deprecation warning.
 
-  ## Automated Testing
+This application is an engineering demonstration, not a production-ready financial service.
 
-The project includes unit tests and API integration
-tests implemented using Pytest.
+## Future Improvements
 
-### Unit Tests
+With additional development time, the following improvements would be prioritised:
 
-Unit tests verify the transfer fee calculation,
-including the five required examples, rounding
-behaviour and decimal precision.
+1. Authentication and customer-level authorisation.
+2. Idempotency keys to prevent accidental duplicate transfer creation.
+3. Database migrations and structured audit logging.
+4. Pagination and automated frontend browser testing.
+5. Production monitoring, security hardening and dependency maintenance.
 
-### Integration Tests
+## Useful Docker Commands
 
-API integration tests use FastAPI TestClient and
-a real PostgreSQL test database.
+View running services:
 
-The tests cover:
+```bash
+docker compose ps
+```
 
-- Database health and simulated connection failure.
-- Successful transfer creation.
-- Minimum fee calculation.
-- Invalid transfer amounts and missing fields.
-- Customer existence and recipient ownership.
-- Transfer retrieval and missing records.
-- Transfer cancellation and cancellation conflicts.
-- Transfer history ordering and status filtering.
-- Customer and recipient listing.
+View application logs:
 
-### Test Isolation
+```bash
+docker compose logs api
+docker compose logs frontend
+docker compose logs db
+```
 
-Integration tests use a separate database named
-wiremit_test.
+Stop the application while preserving database records:
 
-FastAPI dependency overrides direct API requests
-to the test database during testing.
+```bash
+docker compose down
+```
 
-Each test runs within a transaction that is rolled
-back afterwards. This preserves the original sample
-records and makes tests repeatable.
+**Warning:** Adding `-v` removes the associated database volume and its contents. Only use it when intentionally resetting disposable demonstration data.
 
-PostgreSQL identity sequences may advance during
-rolled-back transactions, so tests do not depend
-on consecutive transfer IDs.
+## Author
 
-### Running Tests
+Tatenda Alistair Gonzo
 
-From the backend directory, using the activated
-Python virtual environment, execute:
+Developed for the Wiremit Graduate Trainee Engineering Practical Assessment.
 
-    python -m pytest -v
-
-Integration tests require PostgreSQL and a dedicated
-wiremit_test database initialised using the schema
-and sample data scripts.
-
-## Running with Docker Compose
-
-Docker and Docker Compose are required.
-
-Copy .env.example to .env and configure a disposable
-local database password.
-
-From the project root, start the application:
-
-    docker compose up --build -d
-
-### Application Addresses
-
-- API: http://127.0.0.1:18000
-- Swagger: http://127.0.0.1:18000/docs
-- Health: http://127.0.0.1:18000/health
-
-PostgreSQL automatically creates the database schema,
-loads synthetic sample records and initialises a
-separate integration testing database.
-
-The API uses internal container port 8000, mapped
-to host port 18000 to avoid local port conflicts.
-
-### Running Automated Tests
-
-    docker compose exec -T api python -m pytest -v -o cache_dir=/tmp/pytest_cache
-
-### Viewing Logs
-
-    docker compose logs api
-    docker compose logs db
-
-### Stopping the Application
-
-    docker compose down
-
-Database records persist in a named Docker volume.
-
-The database is accessible through the internal Docker
-network and is not directly exposed to the host.
-
-The API container runs as a non-root user.
-
-## Continuous Integration
-
-GitHub Actions automatically runs the backend
-validation workflow on every push and pull request.
-
-The pipeline:
-
-1. Checks out the repository.
-2. Validates Docker Compose configuration.
-3. Builds and starts the API and PostgreSQL.
-4. Verifies API health.
-5. Executes all 33 automated tests.
-6. Displays service logs if a failure occurs.
-7. Removes the temporary testing environment.
-
-The pipeline uses disposable database credentials
-and does not require production secrets.
-
-Using Docker Compose in both development and CI
-reduces environment inconsistencies.
-
-## Web Application
-
-The optional web interface uses React, TypeScript,
-Vite, Tailwind CSS and Lucide icons.
-
-It supports customer and recipient selection,
-transfer creation, fee previews, transfer history,
-status filtering and pending transfer cancellation.
-
-The frontend communicates with the existing REST API.
-Financial calculations and final validation remain
-authoritative on the backend.
-
-For local frontend development, start the backend
-using Docker Compose, then run the following from
-the frontend directory:
-
-    npm install
-    npm run dev
-
-The development interface is available at:
-
-http://127.0.0.1:5173
-
-The production build can be generated using:
-
-    npm run build
-
-    ## Full-stack Deployment
-
-Docker Compose starts three services:
-
-- React frontend served by Nginx.
-- FastAPI backend.
-- PostgreSQL database.
-
-Start the complete application from the project root:
-
-    docker compose up --build -d --wait
-
-Web dashboard: http://127.0.0.1:18080
-
-API documentation: http://127.0.0.1:18000/docs
-
-API health: http://127.0.0.1:18000/health
-
-The frontend uses a multi-stage Docker build.
-Node.js compiles the application, and Nginx serves
-the resulting static assets.
-
-Nginx proxies requests under /api/ to FastAPI
-through the internal Docker network.
-
-CI also validates frontend compilation, linting,
-HTTP availability and reverse proxy connectivity.
+AI-assisted and Internet development was used for implementation guidance, debugging and documentation. The implementation was reviewed and tested throughout development.
