@@ -38,4 +38,58 @@ process real payments or move real money.
 Sensitive configuration must be supplied through
 environment variables and must not be committed
 to version control.
+
+
+## Database Design
+
+The service uses PostgreSQL with three related tables:
+
+- `customers`: stores synthetic customer information.
+- `recipients`: stores saved recipients belonging to
+  individual customers.
+- `transfers`: stores transfer amounts, fees, totals,
+  statuses and creation timestamps.
+
+### Data Integrity
+
+Primary keys uniquely identify records, while foreign
+keys enforce relationships between tables.
+
+A composite foreign key ensures that a transfer's
+recipient belongs to the customer making the transfer.
+
+Database constraints enforce:
+
+- Transfer amounts between USD 10 and USD 1,000.
+- A 3% transfer fee with a minimum of USD 2.
+- A total equal to the amount plus the fee.
+- Valid transfer statuses.
+
+Monetary values use PostgreSQL NUMERIC rather than
+floating-point data types.
+
+### Database Scripts
+
+- `database/schema.sql`: creates tables, constraints
+  and indexes.
+- `database/sample_data.sql`: inserts three fictional
+  customers, four recipients and ten transfers.
+- `database/queries.sql`: contains the three reporting
+  queries required by the practical.
+
+### Database Assumptions
+
+- All transfers are denominated in USD.
+- Sample data is fictional and intended for a fresh
+  database.
+- The monthly report includes all transfer statuses,
+  including failed and cancelled transfers.
+- Monthly totals represent recorded transfer values
+  and calculated fees, not realised revenue.
+- Customers without transfers are included with zero
+  monthly totals.
+- Monetary amounts are stored to two decimal places.
+- Calendar-month reporting uses the Africa/Harare
+  timezone.
+
 </CodeBlock>
