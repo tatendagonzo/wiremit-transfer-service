@@ -1,4 +1,4 @@
-<CodeBlock language="markdown" editable>
+
 # Wiremit Transfer Service
 
 
@@ -148,9 +148,8 @@ the minimum fee threshold and return precision.
 
 To run the fee tests from the backend directory,
 using an active Python virtual environment:
-
+`````````````````
     python -m pip install -r requirements.txt
     python -m pytest tests/test_fee.py -v
 
-
-</CodeBlock>
+````````
