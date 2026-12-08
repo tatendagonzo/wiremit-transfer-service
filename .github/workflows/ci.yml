@@ -8,9 +8,11 @@ permissions:
   contents: read
 
 jobs:
-  backend-tests:
-    name: Backend Tests
+  application-tests:
+    name: Full-stack Validation
+
     runs-on: ubuntu-latest
+
     timeout-minutes: 15
 
     env:
@@ -31,7 +33,16 @@ jobs:
       - name: Verify API health
         run: curl --fail http://127.0.0.1:18000/health
 
-      - name: Run automated tests
+      - name: Verify frontend
+        run: curl --fail http://127.0.0.1:18080/
+
+      - name: Verify frontend API proxy
+        run: curl --fail http://127.0.0.1:18080/api/health
+
+      - name: Verify customer endpoint through proxy
+        run: curl --fail http://127.0.0.1:18080/api/customers
+
+      - name: Run automated backend tests
         run: |
           docker compose exec -T api python -m pytest -v -o cache_dir=/tmp/pytest_cache
 

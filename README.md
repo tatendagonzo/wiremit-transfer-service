@@ -366,3 +366,31 @@ http://127.0.0.1:5173
 The production build can be generated using:
 
     npm run build
+
+    ## Full-stack Deployment
+
+Docker Compose starts three services:
+
+- React frontend served by Nginx.
+- FastAPI backend.
+- PostgreSQL database.
+
+Start the complete application from the project root:
+
+    docker compose up --build -d --wait
+
+Web dashboard: http://127.0.0.1:18080
+
+API documentation: http://127.0.0.1:18000/docs
+
+API health: http://127.0.0.1:18000/health
+
+The frontend uses a multi-stage Docker build.
+Node.js compiles the application, and Nginx serves
+the resulting static assets.
+
+Nginx proxies requests under /api/ to FastAPI
+through the internal Docker network.
+
+CI also validates frontend compilation, linting,
+HTTP availability and reverse proxy connectivity.
