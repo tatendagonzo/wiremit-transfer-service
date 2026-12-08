@@ -1,0 +1,34 @@
+<CodeBlock language="gitignore" editable>
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+Node.js and React
+node_modules/
+dist/
+coverage/
+Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+Editor settings
+.vscode/
+.idea/
+Operating system files
+.DS_Store
+Thumbs.db
+Logs
+*.log
+Database backups
+*.dump
+*.backup
+Local assessment materials
+*.pdf
+</CodeBlock>
