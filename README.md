@@ -153,3 +153,27 @@ using an active Python virtual environment:
     python -m pytest tests/test_fee.py -v
 
 ````````
+TASK 3 
+## Backend Architecture
+
+The backend uses FastAPI to expose a REST API and
+SQLAlchemy to execute parameterised PostgreSQL queries.
+
+Database configuration is supplied through environment
+variables. The private .env file is excluded from Git.
+
+Database sessions are managed through FastAPI dependency
+injection and closed after each request.
+
+### Health Check
+
+GET /health executes a lightweight SQL query to verify
+database connectivity.
+
+- HTTP 200: API and database are available.
+- HTTP 503: Database is unavailable.
+
+Interactive API documentation is available at /docs.
+
+The local API runs on port 8000. PostgreSQL is accessible
+through local port 15432, mapped to container port 5432.
