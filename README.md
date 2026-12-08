@@ -339,3 +339,30 @@ and does not require production secrets.
 Using Docker Compose in both development and CI
 reduces environment inconsistencies.
 
+## Web Application
+
+The optional web interface uses React, TypeScript,
+Vite, Tailwind CSS and Lucide icons.
+
+It supports customer and recipient selection,
+transfer creation, fee previews, transfer history,
+status filtering and pending transfer cancellation.
+
+The frontend communicates with the existing REST API.
+Financial calculations and final validation remain
+authoritative on the backend.
+
+For local frontend development, start the backend
+using Docker Compose, then run the following from
+the frontend directory:
+
+    npm install
+    npm run dev
+
+The development interface is available at:
+
+http://127.0.0.1:5173
+
+The production build can be generated using:
+
+    npm run build
