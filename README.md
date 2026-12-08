@@ -177,3 +177,43 @@ Interactive API documentation is available at /docs.
 
 The local API runs on port 8000. PostgreSQL is accessible
 through local port 15432, mapped to container port 5432.
+## API Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | /health | Check database availability |
+| POST | /transfers | Create a pending transfer |
+| GET | /transfers/{id} | Retrieve a transfer |
+| PATCH | /transfers/{id}/cancel | Cancel a pending transfer |
+| GET | /customers/{id}/transfers | List and filter transfers |
+| GET | /customers | List demonstration customers |
+| GET | /customers/{id}/recipients | List saved recipients |
+
+### Validation and Error Handling
+
+The API validates transfer amounts, required fields,
+customer existence and recipient ownership.
+
+Pydantic validation errors are converted to HTTP 400
+to comply with the practical requirements.
+
+Fees and totals are calculated on the server using
+the existing Decimal-based fee function.
+
+New transfers are saved with PENDING status.
+
+### Transfer Cancellation
+
+Cancellation uses an atomic conditional SQL update.
+Only transfers with PENDING status can be cancelled.
+Repeated cancellation attempts return HTTP 409.
+
+### API Assumptions
+
+- Transfer amounts support a maximum of two decimal places.
+- Monetary response values are represented as decimal strings.
+- Cancelling a nonexistent transfer returns HTTP 404.
+- Request validation failures return HTTP 400.
+- Customer and recipient listing endpoints support the web UI.
+- Authentication and actual payment processing are outside
+  the scope of this demonstration.
