@@ -217,3 +217,58 @@ Repeated cancellation attempts return HTTP 409.
 - Customer and recipient listing endpoints support the web UI.
 - Authentication and actual payment processing are outside
   the scope of this demonstration.
+
+  ## Automated Testing
+
+The project includes unit tests and API integration
+tests implemented using Pytest.
+
+### Unit Tests
+
+Unit tests verify the transfer fee calculation,
+including the five required examples, rounding
+behaviour and decimal precision.
+
+### Integration Tests
+
+API integration tests use FastAPI TestClient and
+a real PostgreSQL test database.
+
+The tests cover:
+
+- Database health and simulated connection failure.
+- Successful transfer creation.
+- Minimum fee calculation.
+- Invalid transfer amounts and missing fields.
+- Customer existence and recipient ownership.
+- Transfer retrieval and missing records.
+- Transfer cancellation and cancellation conflicts.
+- Transfer history ordering and status filtering.
+- Customer and recipient listing.
+
+### Test Isolation
+
+Integration tests use a separate database named
+wiremit_test.
+
+FastAPI dependency overrides direct API requests
+to the test database during testing.
+
+Each test runs within a transaction that is rolled
+back afterwards. This preserves the original sample
+records and makes tests repeatable.
+
+PostgreSQL identity sequences may advance during
+rolled-back transactions, so tests do not depend
+on consecutive transfer IDs.
+
+### Running Tests
+
+From the backend directory, using the activated
+Python virtual environment, execute:
+
+    python -m pytest -v
+
+Integration tests require PostgreSQL and a dedicated
+wiremit_test database initialised using the schema
+and sample data scripts.
