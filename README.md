@@ -92,4 +92,65 @@ floating-point data types.
 - Calendar-month reporting uses the Africa/Harare
   timezone.
 
+
+## Transfer Fee Calculation
+
+Wiremit charges a fee of 3% of the transfer amount,
+subject to a minimum fee of USD 2.00.
+
+The total payable is the transfer amount plus the fee.
+
+### Formula
+
+Fee = max(amount * 0.03, 2.00)
+
+Total = amount + fee
+
+### Implementation
+
+The fee calculation is implemented as a reusable
+function in `backend/app/fee.py`.
+
+The original implementation contained three direct
+logic errors:
+
+1. It calculated 30% instead of 3%.
+2. It used a comparison operator instead of assignment.
+3. It rounded the fee to a whole number.
+
+The corrected implementation also addresses monetary
+precision by using Python's Decimal class rather than
+floating-point arithmetic.
+
+### Rounding Assumption
+
+Fees are rounded to two decimal places using the
+ROUND_HALF_UP rounding convention.
+
+This is consistent with the PostgreSQL fee constraint
+for positive transfer amounts.
+
+### Fee Examples
+
+| Amount (USD) | Fee (USD) | Total (USD) |
+| ---: | ---: | ---: |
+| 10.00 | 2.00 | 12.00 |
+| 50.00 | 2.00 | 52.00 |
+| 66.67 | 2.00 | 68.67 |
+| 100.00 | 3.00 | 103.00 |
+| 1000.00 | 30.00 | 1030.00 |
+
+### Unit Tests
+
+The fee tests cover all five examples specified in
+the assessment, as well as rounding behaviour,
+the minimum fee threshold and return precision.
+
+To run the fee tests from the backend directory,
+using an active Python virtual environment:
+
+    python -m pip install -r requirements.txt
+    python -m pytest tests/test_fee.py -v
+
+
 </CodeBlock>
