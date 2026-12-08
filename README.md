@@ -1,6 +1,7 @@
 
 # Wiremit Transfer Service
 
+[![CI](https://github.com/tatendagonzo/wiremit-transfer-service/actions/workflows/ci.yml/badge.svg)](https://github.com/tatendagonzo/wiremit-transfer-service/actions/workflows/ci.yml)
 
 A full-stack demonstration application for creating,
 viewing and managing USD money transfers.
@@ -337,3 +338,4 @@ and does not require production secrets.
 
 Using Docker Compose in both development and CI
 reduces environment inconsistencies.
+
